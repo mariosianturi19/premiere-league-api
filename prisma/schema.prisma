@@ -1,12 +1,11 @@
-// prisma/schema.prisma
-
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "mysql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 // 1. Model Tim (Klub)
@@ -16,7 +15,7 @@ model Team {
   logo      String?
   coach     String
   stadium   String?
-  founded   Int?     // Tahun berdiri
+  founded   Int?
   
   // Relasi
   players   Player[]
@@ -34,10 +33,9 @@ model Team {
 model Player {
   id        Int      @id @default(autoincrement())
   name      String
-  position  String   // GK, DF, MF, FW
+  position  String
   number    Int
   photo     String?
-  
   teamId    Int
   team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
 }
@@ -52,23 +50,23 @@ model Standing {
   won       Int    @default(0)
   drawn     Int    @default(0)
   lost      Int    @default(0)
-  goalsFor  Int    @default(0) // Gol Memasukkan
-  goalsAgainst Int @default(0) // Gol Kemasukan
+  goalsFor  Int    @default(0)
+  goalsAgainst Int @default(0)
   points    Int    @default(0)
 }
 
-// 4. Model Pertandingan (Schedule & Score Box)
+// 4. Model Pertandingan
 model Match {
   id          Int      @id @default(autoincrement())
-  date        DateTime // Tanggal & Jam Main
+  date        DateTime
   
   homeTeamId  Int
   homeTeam    Team     @relation("HomeTeam", fields: [homeTeamId], references: [id])
-  homeScore   Int?     // Null jika belum main (Schedule)
+  homeScore   Int?
   
   awayTeamId  Int
   awayTeam    Team     @relation("AwayTeam", fields: [awayTeamId], references: [id])
-  awayScore   Int?     // Null jika belum main (Schedule)
+  awayScore   Int?
   
   isFinished  Boolean  @default(false)
 }
